@@ -1,0 +1,109 @@
+# Design System — [App Name TBD]
+
+> **Purpose of this doc:** Describes the visual design, layout structure, and interaction/motion rules for this app, for anyone (human or AI) picking this up cold. Product behavior lives in `01-product-overview.md`; this doc covers how it should look and feel, not what it does.
+
+## 1. Design Reference
+
+Primary visual reference: **Luma** (luma.com/home). The goal is a look and feel roughly 80-90% aligned with Luma's structure and mood — not a clone, but clearly drawing from the same design language.
+
+Secondary reference for color: **Instagram**, blended with Luma's palette (see Section 3).
+
+## 2. Layout Structure
+
+- **Single-page application.** Three top-level sections (Diary / SNR / Habit Tracker) live behind top tabs; clicking a tab swaps only the center content area. No full page reloads, no route-based page transitions.
+- **Centered content column with generous side margins** — content does not span the full browser width. Mirrors Luma's event list, which sits in a constrained center column with substantial empty space on either side, rather than edge-to-edge content.
+- **Top bar layout**, matching the reference screenshot:
+  - Left: the three main section tabs (with icons)
+  - Right: profile avatar
+- **No sharp corners anywhere in the UI.** Every rectangular element — cards, buttons, input fields, panels — uses soft/rounded corners, matching Luma's rounded aesthetic. The **profile avatar is the one exception and stays fully circular**; everything else is soft-rectangle, not circular.
+- Top nav is **not sticky** — it scrolls away with the rest of the page content, rather than staying pinned while scrolling.
+
+## 3. Color
+
+- **Dark mode only.** There is no light mode for v1 — this is a deliberate, permanent choice, not a "light mode coming later" gap.
+- Base palette: **Luma's dark-neutral tones** — dark backgrounds, neutral grays for secondary text/elements, rather than pure black.
+- Accent: **a single flat accent color**, not a gradient. The accent draws inspiration from Instagram's color family but is used as one consistent solid color throughout the app (for things like the SNR ratio bar, primary buttons, active tab states) — not as a multi-color gradient treatment.
+
+### 3.1 Color Tokens
+
+These semantic tokens define the color roles used across the app. Actual hex values are TBD — to be settled once real components exist to tune against, rather than picked in the abstract. Tokens will be implemented via the **Tailwind CSS config** (`tailwind.config.js`), mapping these semantic names to hex values as they are finalized.
+
+| Token | Role |
+|---|---|
+| `background` | Page/app background — the darkest layer |
+| `surface` | Cards, panels, input fields — one step up from background |
+| `primary` | Main accent color — buttons, active states, SNR ratio bar, highlights |
+| `primary-hover` | Hover state of `primary` — slightly lighter or darker variant |
+| `border` | Dividers, input outlines, card borders |
+| `text` | Primary body text |
+| `text-secondary` | Dimmer text — labels, placeholders, metadata |
+| `success` | Positive states — habit done, all signal tasks complete |
+| `warning` | Caution states — approaching missed streak, tolerance-range hit |
+| `danger` | Negative states — full missed day, broken streak |
+
+## 4. Iconography
+
+- Icons are used **consistently and deliberately** throughout the app — each of the three main sections (Diary, SNR, Habit Tracker) has its own icon, and this icon-first approach extends to actions and navigation elsewhere in the app rather than being limited to just the top nav.
+
+## 5. Motion & Interaction
+
+- **Skeleton loading states** appear only when a section switch triggers a real asynchronous data fetch (e.g. loading archive history) — not on every tab click as a blanket UX flourish. If content is already available client-side, switching tabs should feel instant, no skeleton.
+- **SNR task completion animation:** completing a task shows a strikethrough-style line animation "cutting" through the task text — similar to physically crossing an item off a paper notepad.
+- **SNR full-completion animation:** once all signal (must-do) tasks for the day are completed, a celebratory animation plays (confetti / party-popper style) as positive reinforcement.
+- These two animations are the primary custom motion moments in the app; other interactions (tab switches, dropdown open/close) should use standard, understated transitions rather than novel animation treatments, to keep focus on the SNR moments as the highlight.
+
+## 6. Archive / Timeline Pattern
+
+This is a recurring visual pattern used by **both** the Diary archive and the SNR archive (see `01-product-overview.md`, Sections 4.2 and 5.5):
+
+- Entries are grouped by date and displayed as a **connected vertical timeline** — a line linking each dated entry to the next in sequence, visually similar to the connected date-list shown in the Luma reference screenshot (e.g. "28 Jul → Tomorrow → 2 Aug" linked by a vertical connector with dots marking each date).
+- In the Diary archive specifically, question-based entries carry a **visual tag/label** distinguishing them from free-write entries, since both entry types can appear stacked under the same date.
+- The SNR archive reuses this exact same list/timeline visual pattern — there is no separate chart or graph component in the app. Each entry in the SNR archive shows the day's task count and its noise/signal ratio, in the same visual language as a diary entry, not as a distinct graph widget.
+- Clicking/tapping a dated entry in the Diary archive **redirects** to the actual writing interface in edit mode (see Product Overview 4.2) — it does not expand inline.
+
+## 7. Profile Menu
+
+- Desktop: clicking the profile avatar opens a **dropdown** with three items — Profile view, Diary archives, SNR archives.
+- Mobile: tapping the profile avatar **takes over the full screen** to present these same three options, rather than showing a small dropdown — appropriate for a touch target and screen size where a corner dropdown would be cramped.
+
+## 8. Login Page Layout
+
+The login/signup screen is the first thing shown on app load (per `01-product-overview.md` Section 2 and `03-technical-architecture.md` Section 2) — there is no public landing page before it for v1.
+
+- **Layout pattern:** a single centered card on an otherwise empty dark background, matching Luma's sign-in page structure (icon → heading → auth options, all inside one bordered, soft-rounded card).
+- **Card contents, top to bottom:**
+  1. A small circular icon at the top of the card
+  2. A heading (e.g. "Welcome to [App Name]")
+  3. A short supporting line (e.g. "Sign in or sign up below")
+  4. **Sign in with Google** button
+  5. **Phone Number** input with OTP verification flow
+- **Auth methods: Google and Phone number only.** Unlike the Luma reference (which also offers Email and Passkey), this app deliberately limits sign-in to these two methods — no email/password option, no passkey. Do not add an email login field.
+- Card uses the same soft-rounded corner treatment and `surface`/`border` color tokens as the rest of the app (Section 3.1) — no visual departure from the established design system just because it's the login screen.
+- No top nav on this screen (no tabs, no profile avatar) — those only appear after successful authentication.
+
+## 9. Responsive Behavior
+
+- The app is a **responsive website**, not a native app and not (for v1) an installable PWA.
+- **Mobile top-nav placement mirrors desktop**: the three section tabs remain a top row on mobile (matching the reference screenshot's layout), rather than converting to a bottom tab bar.
+- Beyond the profile menu's full-screen takeover on mobile (Section 7), no other mobile-specific layout divergences have been defined yet.
+
+### 9.1 Breakpoints
+
+Breakpoints follow Tailwind CSS conventions:
+
+| Name | Range | Tailwind prefix |
+|---|---|---|
+| Mobile | 0–639px | (default, no prefix) |
+| Tablet | 640–1023px | `sm:` |
+| Laptop | 1024–1279px | `lg:` |
+| Desktop | 1280px+ | `xl:` |
+
+The centered content column and side margins should be tuned per breakpoint as real components are built — exact column widths are not prescribed here.
+
+## 10. Explicitly Out of Scope for v1 (Design)
+
+- Light mode / theme switching.
+- Gradient-based accent treatments (single flat accent only).
+- Bottom tab bar navigation on mobile.
+- Native app or installable PWA visual treatments (splash screens, app icons, etc.).
+- Email/password login and Passkey login (Google + Phone OTP only — see Section 8).
