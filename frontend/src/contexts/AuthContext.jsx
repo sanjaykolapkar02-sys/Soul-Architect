@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useUser } from "@clerk/react";
 import { useData } from "@/lib/data";
 
@@ -22,8 +22,10 @@ export function useCurrentUser() {
 export function useProfileSync() {
   const { user, identity } = useCurrentUser();
   const data = useData();
+  const [profile, setProfile] = useState(null);
   useEffect(() => {
-    if (identity) data.profile.sync(identity).catch(() => {});
+    if (identity) data.profile.sync(identity).then(setProfile).catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id]);
+  return profile;
 }

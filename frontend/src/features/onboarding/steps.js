@@ -1,0 +1,72 @@
+import { BookOpen, CheckCircle2, Flame, PenLine, Target, UserRound, Zap } from "lucide-react";
+import Logo from "@/components/ui/Logo";
+
+export const TOUR_STEPS = [
+  {
+    id: "welcome",
+    route: "/diary",
+    icon: Logo,
+    title: "Welcome to Soul Architect",
+    body: "A personal system for reflection, focus and long-term consistency. Here's how it works.",
+    points: ["Diary — what happened, and what am I thinking?", "SNR — what actually matters today?", "Habit Tracker — am I staying consistent?"],
+  },
+  {
+    id: "diary",
+    route: "/diary",
+    target: '[data-testid="nav-tab-diary"]',
+    icon: BookOpen,
+    title: "Diary",
+    body: "Your daily reflection space — and where you land each time you sign in.",
+  },
+  {
+    id: "diary-modes",
+    route: "/diary",
+    target: '[data-testid="diary-mode-tabs"]',
+    icon: PenLine,
+    title: "Two ways to write",
+    body: "Choose how you want to reflect today.",
+    points: ["Free write: a title and an open page", "Question-based: 7 guided questions, plus your own", "Every entry is saved to your archive by date"],
+  },
+  {
+    id: "snr",
+    route: "/snr",
+    target: '[data-testid="nav-tab-snr"]',
+    icon: Target,
+    title: "SNR · Signal over noise",
+    body: "Once a day, separate everything you could do from what truly matters.",
+    points: ["List up to 15 tasks, then lock the list", "Mark your must-do signal tasks, then lock them", "See today's signal-to-noise ratio"],
+  },
+  {
+    id: "snr-flow",
+    route: "/snr",
+    target: '[data-testid="snr-steps"]',
+    icon: Zap,
+    title: "List, pick, execute",
+    body: "These steps show where you are today. The locks are intentional — no late additions, no second-guessing. Cross tasks off as you go; finish every signal task for a small celebration.",
+  },
+  {
+    id: "habit",
+    route: "/habit",
+    target: '[data-testid="nav-tab-habit"]',
+    icon: Flame,
+    title: "Habit Tracker",
+    body: "One habit, 110 days — built to bend, not break.",
+    points: ["Tolerance range: a smaller version that still counts", "Makeup actions: recover yesterday's miss, keep your streak", "A 110-day calendar of done, made-up and missed days"],
+  },
+  {
+    id: "profile",
+    route: "/habit",
+    target: '[data-testid="profile-menu-trigger"]',
+    icon: UserRound,
+    title: "Profile & archives",
+    body: "Tap your avatar for Profile view, Diary archives and SNR archives — your history lives there.",
+  },
+  {
+    id: "done",
+    route: "/diary",
+    icon: CheckCircle2,
+    title: "You're all set",
+    body: "Start with today's diary entry. You can replay this tour anytime from Profile view.",
+    cta: "Start writing",
+  },
+];

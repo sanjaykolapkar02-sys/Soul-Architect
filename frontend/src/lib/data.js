@@ -10,6 +10,7 @@ export function useData() {
       profile: {
         sync: (body) => api("/profile/sync", { method: "POST", body }),
         get: () => api("/profile"),
+        setOnboarding: (status) => api("/profile/onboarding", { method: "POST", body: { status } }),
       },
       diary: {
         list: () => api("/diary/entries"),

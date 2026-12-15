@@ -1,5 +1,6 @@
 import { useClerk } from "@clerk/react";
-import { BookOpen, LogOut, Settings, Target, Trophy } from "lucide-react";
+import { BookOpen, Compass, LogOut, Settings, Target, Trophy } from "lucide-react";
+import { useOnboarding } from "@/features/onboarding/OnboardingProvider";
 import Avatar from "@/components/ui/Avatar";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
@@ -25,6 +26,7 @@ function Stat({ icon: Icon, label, value, testId }) {
 export default function ProfilePage() {
   const clerk = useClerk();
   const data = useData();
+  const { startTour } = useOnboarding();
   const { user, identity } = useCurrentUser();
   const { data: profile, loading, error } = useResource("profile", () => data.profile.sync(identity).then(() => data.profile.get()));
   const name = user?.fullName || identity?.email || "You";
@@ -45,6 +47,9 @@ export default function ProfilePage() {
             </div>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row">
+            <Button variant="ghost" icon={Compass} onClick={startTour} data-testid="profile-replay-tour-btn">
+              Replay tour
+            </Button>
             <Button variant="ghost" icon={Settings} onClick={() => clerk.openUserProfile()} data-testid="profile-manage-account-btn">
               Manage account
             </Button>

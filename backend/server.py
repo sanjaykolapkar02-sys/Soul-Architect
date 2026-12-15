@@ -98,6 +98,22 @@ async def sync_profile(body: ProfileIn, user: dict = Depends(require_user)):
     )
 
 
+class OnboardingIn(BaseModel):
+    status: Literal["completed", "skipped", "declined"]
+
+
+@api.post("/profile/onboarding")
+async def set_onboarding(body: OnboardingIn, user: dict = Depends(require_user)):
+    uid = user["user_id"]
+    await db.users.update_one(
+        {"user_id": uid},
+        {"$set": {"onboardingStatus": body.status, "onboardingAt": now_iso()},
+         "$setOnInsert": {"user_id": uid, "createdAt": now_iso()}},
+        upsert=True,
+    )
+    return {"onboardingStatus": body.status}
+
+
 @api.get("/profile")
 async def get_profile(user: dict = Depends(require_user)):
     uid = user["user_id"]
