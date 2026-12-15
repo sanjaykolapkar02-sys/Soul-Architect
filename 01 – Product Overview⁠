@@ -1,0 +1,124 @@
+# Product Overview — [App Name TBD]
+
+> **Purpose of this doc:** This describes what this product is and how it behaves, for anyone (human or AI) picking this up cold with no other context. It does not cover visual design (see `02-design-system.md`) or technical implementation (see `03-technical-architecture.md`).
+
+## 1. What This Is
+
+A personal, solo-built web app for daily reflection and self-discipline, built around three independent but philosophically connected sections:
+
+1. **Diary** — unstructured and structured daily reflection
+2. **SNR (Signal-to-Noise Ratio)** — daily task triage that forces the user to name what actually matters, out of everything they *think* they need to do
+3. **Habit Tracker** — a single, long-term (110-day) commitment tracker with user-defined flexibility built in, so one bad day doesn't break the whole effort
+
+The unifying idea: help one person see their day more clearly — what they did, what actually mattered, and whether they're staying consistent on the one thing they said they'd do.
+
+This is a single-user personal project (not a multi-tenant social product), built solo, for one account per user, no social/sharing features.
+
+## 2. Platform & Access
+
+- Responsive web app — works on both desktop browser and mobile browser. Not a native app, not (for v1) an installable PWA.
+- **First screen on load is always the login/signup page** — there is no public landing page for v1. (A "Discover"-style front page may be added later, but is explicitly out of scope for the first build.)
+- Auth: sign in with Google, or with phone number (OTP verification sent to the phone). One account = one identity, used consistently across sessions.
+- After successful login, the user lands on the **Diary** section by default.
+- The whole app is a **single-page application**: switching between Diary / SNR / Habit Tracker changes only the center content area — no full page reloads. A skeleton loader is shown only where a switch triggers a real async data fetch, not on every click.
+
+## 3. Global Navigation
+
+- Three top-level sections, always accessible via tabs: **Diary, SNR, Habit Tracker.** Each has its own icon (icons are used consistently throughout the app, not just here).
+- A profile avatar sits top-right. Clicking it opens a dropdown with exactly three options:
+  1. **Profile view**
+  2. **Diary archives**
+  3. **SNR archives**
+  - (There is no separate "Habit archives" entry in this dropdown — habit history lives inside the Habit Tracker section itself, not behind the profile menu.)
+- On mobile, tapping the profile avatar takes over the entire screen to show these three options (rather than a small dropdown), and the top tab row stays fixed in place rather than moving to a bottom bar.
+- The top nav scrolls away with the page content (it is not sticky/pinned).
+
+## 4. Diary Section
+
+### 4.1 Two entry modes
+
+- **Free write** — a title field plus an open writing pad. No prompts, no structure. The user writes whatever they want about their day or thoughts.
+- **Question-based** — the user answers a **fixed default set of questions** provided by the app. On top of this fixed set, the user is also able to **add their own custom questions** to answer alongside the defaults. (The default question set itself is not user-editable/removable — only additive.)
+
+Both modes are accessed as two options within the Diary section (shown as two selectable views/bars, per the reference layout).
+
+### 4.2 Diary Archive
+
+- Accessed via the profile dropdown ("Diary archives").
+- Entries are organized **by date**, displayed as a connected timeline (a vertical line linking dated entries in sequence — visually similar to a connected list of dated events).
+- If a user did **both** free-write and question-based entries on the same date, both appear grouped together under that single date.
+- Question-based entries are visually distinguished from free-write entries with a tag/label in the archive view, so the two types are distinguishable at a glance even though they share the same timeline.
+- **Clicking a date entry does not expand it inline.** It redirects the user to the actual writing page for that entry, in **edit mode** — the same interface used to originally write it. From there the user can view, edit, then either **Save** (commits changes) or **Cancel** (discards changes, returns to the archive) to return to the archive view.
+
+## 5. SNR (Signal-to-Noise Ratio) Section
+
+### 5.1 Task entry
+
+- The user types in the tasks they want to do that day.
+- **Hard limit: 15 tasks per day.** The interface includes an add-on control to add each task, up to that cap.
+- Once the user is done adding tasks, they press **Save**.
+- On Save, a confirmation popup appears (e.g. "Confirm you have these N tasks") — once confirmed, **the task list is frozen and cannot be edited or added to for the rest of the day.** There is no "add a forgotten task later" path — this is intentional, since allowing late additions would undermine the point of forcing a real commitment.
+
+### 5.2 Marking signal (important) tasks
+
+- After the task list is frozen, the user marks which of those tasks are the **must-do / cannot-miss** ones (the "signal").
+- Before this is finalized, the app asks for confirmation again (e.g. "Are you sure these are the only important tasks?"), with a second confirm popup.
+- Once confirmed, **the signal selection is also frozen** — cannot be changed for the rest of the day.
+- This produces the **noise-to-signal ratio**: e.g. 10 total tasks, 3 marked signal → the ratio bar shows a 30% signal / 70% noise split, visualized as a slider/bar.
+
+### 5.3 Completing tasks
+
+- Completed tasks are marked with a strikethrough-style animation (a line "cutting" through the task, similar to crossing something off a notepad).
+- When **all signal (must-do) tasks** are completed, a celebratory animation (confetti/party-popper style) plays.
+
+### 5.4 Timing & locking rule
+
+- SNR is meant to be done **once per day** — either before the day starts, or at night — and once submitted/frozen, it cannot be revisited or changed that day. This is a deliberate constraint, not a limitation to work around.
+
+### 5.5 SNR Archive
+
+- Accessed via the profile dropdown ("SNR archives").
+- Reuses the **same date-timeline format as the Diary archive** — there is no separate chart or graph view.
+- Each dated entry in this archive shows what tasks were logged that day and the resulting noise/signal ratio for that day.
+- The archive shows a rolling window of recent history (last 30 days) rather than an unbounded all-time list, for v1.
+
+## 6. Habit Tracker Section
+
+### 6.1 Setup (first-time)
+
+- On first use of this section, the user is asked to define **one habit** they want to commit to.
+- The commitment period is **fixed at 110 days.** This is not user-adjustable per habit.
+- After 110 days, the user may choose to start a new commitment (change the habit) in this section.
+- Only **one active habit at a time** is supported — this is not a multi-habit tracker.
+
+### 6.2 Tracking
+
+- A calendar/chart view shows, per day, whether the habit was completed or missed.
+- The user defines their own **tolerance range** for the habit at setup time — a reduced version of the goal that still counts as a "pass" on a given day. Example: goal is "run 10km," but the user sets a range such that doing 1-2km on a low-energy day still counts as maintaining the habit, rather than counting as a full miss.
+- Range values are **fully user-defined**, chosen when the habit is created.
+
+### 6.3 Makeup actions (missed days)
+
+- If a day is fully missed (not even the tolerance-range minimum was met), the user has pre-defined, at habit-creation time, a set of **preset makeup actions** they can choose from — e.g. "do an extra 1-2km run tomorrow." This is chosen when the habit is set up, not improvised in the moment of missing a day.
+- **Resolved:** completing the preset makeup action recovers the originally-missed day on the streak — the streak is not broken. If the makeup action isn't completed, the day stays marked as missed. The tracker uses 3 states (done / missed / made-up) so a recovered day can still be visually distinguished from a day the habit was done outright, without that distinction affecting the streak count.
+
+## 7. Cross-Cutting Behavioral Rules
+
+These rules apply across sections and are easy to lose track of individually, so they're collected here:
+
+- **Locking is a core mechanic, not a bug to fix**: both SNR (after the two-step confirm) and the Diary question set (fixed defaults) are intentionally rigid in places — this is a design philosophy of the app (forcing real commitment), not something to make more flexible by default.
+- **Icons are used consistently** throughout the app for navigation and actions.
+- **No page reloads** — this is a single-page app; navigating between the three main sections only swaps the center content.
+- Skeleton loaders appear **only** where a real data fetch is happening, not as a blanket UX flourish on every click.
+
+## 8. Explicitly Out of Scope for v1
+
+- Public/marketing landing page ("Discover" page) — deferred to a later phase.
+- Multi-habit tracking (only one active habit at a time is supported).
+- Installable PWA behavior (offline mode, home-screen install) — the app will be responsive but not packaged as an installable app for v1.
+- Editing a frozen SNR task list or signal selection after confirmation.
+- Removing or editing the app's default diary questions (only additive custom questions are allowed).
+
+## 9. Open Questions Log
+
+See `04-open-questions.md` for the running list. The habit streak recovery question from Section 6.3 has been resolved (see that section) — no outstanding items from this document as of this doc's last edit.
