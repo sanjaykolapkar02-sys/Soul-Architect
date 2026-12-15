@@ -53,7 +53,7 @@ export default function ProfilePage() {
             <Button variant="ghost" icon={Settings} onClick={() => clerk.openUserProfile()} data-testid="profile-manage-account-btn">
               Manage account
             </Button>
-            <Button variant="danger" icon={LogOut} onClick={() => { sessionStorage.clear(); clerk.signOut({ redirectUrl: "/sign-in" }); }} data-testid="profile-sign-out-btn">
+            <Button variant="danger" icon={LogOut} onClick={() => { try { sessionStorage.clear(); } catch {} clerk.signOut({ redirectUrl: "/sign-in" }); }} data-testid="profile-sign-out-btn">
               Sign out
             </Button>
           </div>

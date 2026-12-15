@@ -40,6 +40,7 @@ export default function Tour({ steps, onClose }) {
   const step = steps[index];
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const startRoute = useRef(pathname);
   const { rect, status } = useTargetRect(step.target, pathname);
   const viewport = useViewport();
   const cardRef = useRef(null);
@@ -64,7 +65,10 @@ export default function Tour({ steps, onClose }) {
     navigate("/diary");
   };
   const back = () => setIndex((i) => Math.max(0, i - 1));
-  const skip = () => onClose("skipped");
+  const skip = () => {
+    onClose("skipped");
+    navigate(startRoute.current);
+  };
 
   useEffect(() => {
     const onKey = (e) => {

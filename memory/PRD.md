@@ -26,3 +26,10 @@ Build Soul Architect from repo docs (README, 01 Product Overview, 02 Design Syst
 - P1: Day-110 auto-completion blocks making up/correcting the final day.
 - P1: Signed-out session JWTs stay valid until expiry (short-lived Clerk tokens).
 - P2: delete diary entry / custom question (not in spec), concurrent-edit conflict detection, extra indexes, rapid-toggle ordering in SNR, midnight rollover, SNR archive window 30 vs 31 days, rounding consistency of noise %.
+
+## Onboarding (2026-12-15)
+- After sign-in, users with no `onboardingStatus` see "Is this your first time here?" (Yes / No).
+- Yes → 8-step spotlight tour (translucent glass card, dimmed overlay, Back/Next/Skip, keys: ← → Esc), visits Diary, SNR, Habit Tracker, profile avatar.
+- Status saved via POST /api/profile/onboarding (completed | skipped | declined); Replay tour button in Profile view.
+- Fixes after review: prompt no longer reopens mid-tour, Skip returns to the starting page, storage errors can't crash the diary or block sign-out.
+- Open: answering Yes then reloading before finishing asks again; edit-page drafts aren't kept across section switches.

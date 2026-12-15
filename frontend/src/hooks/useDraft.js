@@ -12,7 +12,10 @@ export function useDraft(key, initial) {
     }
   });
   useEffect(() => {
-    if (key) sessionStorage.setItem(key, JSON.stringify(value));
+    if (!key) return;
+    try {
+      sessionStorage.setItem(key, JSON.stringify(value));
+    } catch {}
   }, [key, value]);
   return [value, setValue];
 }

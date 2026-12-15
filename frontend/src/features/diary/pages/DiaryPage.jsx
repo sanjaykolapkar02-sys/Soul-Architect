@@ -32,7 +32,9 @@ export default function DiaryPage() {
 
   const save = async (values) => {
     const entry = await data.diary.create({ date: today, type: mode, ...values });
-    sessionStorage.removeItem(draftKey(mode));
+    try {
+      sessionStorage.removeItem(draftKey(mode));
+    } catch {}
     setData((list) => [entry, ...(list || [])]);
     setSaved(true);
     setFormKey((k) => k + 1);
