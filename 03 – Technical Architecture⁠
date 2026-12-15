@@ -1,0 +1,103 @@
+# Technical Architecture — [App Name TBD]
+
+> **Purpose of this doc:** Describes the technical stack, data model, and system structure for this app, for anyone (human or AI) picking this up cold. Product behavior lives in `01-product-overview.md`; visual/UX rules live in `02-design-system.md`. This doc covers how it's built and how data is stored/moved.
+
+## 1. Stack
+
+- **Frontend:** React (JavaScript, not TypeScript), single-page application.
+- **Styling:** Tailwind CSS. Color tokens defined in `tailwind.config.js` as custom theme extensions (see Design System doc, Section 3.1 for the full token list). No separate CSS-in-JS library.
+- **Backend:** No custom server. **Firebase** is used as a Backend-as-a-Service:
+  - **Firebase Authentication** — handles Google sign-in and phone number (OTP) sign-in.
+  - **Firestore** — NoSQL document database, stores all app data (diary entries, SNR logs, habit tracking).
+- **Hosting/Deployment:** Vercel.
+- **Data sync:** Because data lives in Firestore tied to the authenticated user's account, cross-device sync (e.g. phone → laptop showing the same history) happens automatically as a byproduct of this architecture — there is no separate sync system to build. This was an open question during planning and Firebase resolves it by default rather than requiring extra work.
+
+> **Note on terminology:** This is *not* a traditional MERN stack (MongoDB/Express/Node backend) — that path was considered and explicitly not chosen in favor of Firebase, since it avoids building and hosting a custom backend and gets auth + sync "for free." If a custom backend is introduced later, this doc will need revision.
+
+## 2. Authentication
+
+- Provider options: **Google Sign-In** and **Phone Number (OTP verification)**.
+- First-time sign-in creates the account; returning users sign in to the same account via either method they used originally.
+- The **first screen shown on app load is always the login/signup screen** — there is no public page before authentication for v1 (per Product Overview, Section 2).
+- On successful auth, Firebase issues a session that persists across visits (standard Firebase Auth behavior) — the user isn't asked to log in again on every visit.
+- Firestore security rules should scope all reads/writes to the authenticated user's own UID — no user can read or write another user's data. (Exact rule syntax to be written during implementation, not detailed here.)
+
+## 3. Data Model (Firestore)
+
+Recommended structure: data nested under each user, rather than flat top-level collections with a `userId` field on every document. This keeps security rules simple (a single rule scoping access to `users/{uid}/**`) and keeps queries naturally scoped per user.
+
+```
+users/{uid}
+  ├── profile: { displayName, email, phone, createdAt }
+  │
+  ├── diaryEntries/{entryId}
+  │     ├── date: string (YYYY-MM-DD)
+  │     ├── type: "free" | "question"
+  │     ├── title: string (free-write only)
+  │     ├── content: string (free-write body text)
+  │     ├── answers: [ { questionId, questionText, answerText, isCustomQuestion: boolean } ]  (question-based only)
+  │     ├── createdAt: timestamp
+  │     └── updatedAt: timestamp
+  │
+  ├── customQuestions/{questionId}
+  │     ├── text: string
+  │     └── createdAt: timestamp
+  │     (User-added questions layered on top of the fixed default set. The
+  │      default question set itself is not stored per-user — it's a fixed
+  │      constant defined in the app code, since it isn't user-editable.)
+  │
+  ├── snrLogs/{date}   (one document per calendar day, date as doc ID e.g. "2026-08-03")
+  │     ├── tasks: [ { taskId, text, isSignal: boolean, isCompleted: boolean } ]
+  │     ├── taskListFrozenAt: timestamp | null
+  │     ├── signalFrozenAt: timestamp | null
+  │     ├── signalCount: number
+  │     ├── totalCount: number
+  │     ├── noisePercentage: number   (derived: (total - signal) / total)
+  │     └── submittedAt: timestamp
+  │
+  ├── habit/{habitId}   (only one active habit at a time, per Product Overview 6.1)
+  │     ├── name: string
+  │     ├── startDate: string
+  │     ├── durationDays: 110
+  │     ├── toleranceRange: { description: string, thresholdValue: number, unit: string }
+  │     ├── makeupActions: [ string ]   (preset at habit creation, per Product Overview 6.3)
+  │     ├── status: "active" | "completed"
+  │     └── createdAt: timestamp
+  │
+  └── habitLogs/{habitId}/days/{date}
+        ├── status: "done" | "missed" | "madeUp"
+        ├── metRange: boolean            (true if the tolerance-range minimum was hit)
+        ├── makeupActionTaken: string | null
+        └── loggedAt: timestamp
+```
+
+### Habit streak recovery — resolved
+
+**Decision:** completing the preset makeup action recovers the missed day and keeps the streak alive. If the makeup action is not completed, the day stays marked as missed.
+
+`status` uses three values — `"done" | "missed" | "madeUp"` — for streak-calculation purposes, `"madeUp"` counts as a continuation of the streak (it does not break it). It's kept distinct from `"done"` so the UI can still visually differentiate a recovered day from a day the habit was done outright, without that distinction affecting the streak count itself.
+
+## 4. Key Business Rules to Enforce in Code (not just UI)
+
+These constraints were defined as core to the product and should be enforced at the data-write level, not just hidden via disabled buttons in the UI (since a user could otherwise bypass a UI restriction by writing to Firestore directly, or a future client could reintroduce the bug):
+
+- **SNR task limit:** max 15 tasks per `snrLogs/{date}` document.
+- **SNR freeze logic:** once `taskListFrozenAt` is set, the `tasks` array's task text/count should not be further mutated. Once `signalFrozenAt` is set, `isSignal` flags should not be further mutated. Only `isCompleted` remains editable after both freezes, for marking tasks done throughout the day.
+- **One SNR log per day:** `snrLogs` uses the date as the document ID specifically to make "one entry per day" structurally enforced rather than just a UI convention.
+- **One active habit at a time:** creating a new habit while one is `"active"` should be blocked, or should first transition the existing habit to `"completed"`.
+- **Default diary questions are immutable:** the fixed question set lives in application code (a constant), not in Firestore, so there's no data path by which it could accidentally be edited or deleted — only `customQuestions` are ever written to.
+
+## 5. Deployment
+
+- Hosted on **Vercel**.
+- Firebase project config (API keys, project ID) stored as environment variables in Vercel, not committed to source.
+- No CI/CD pipeline details defined yet beyond Vercel's default git-push-to-deploy behavior.
+
+> **Gap to fill later:** whether this uses a single Firebase project for both development and production, or separate dev/prod Firebase projects, hasn't been decided. Worth settling before real user data exists, since retrofitting environment separation after launch is more painful than setting it up from day one.
+
+## 6. Explicitly Out of Scope for v1 (Technical)
+
+- Custom Node/Express/MongoDB backend.
+- Firebase Cloud Functions (no server-side logic identified yet that Firestore + client-side rules can't handle).
+- Offline support / service worker (ties to the "not a PWA for v1" decision in the Design System doc).
+- Automated testing setup — not discussed yet, may warrant its own decision later.
