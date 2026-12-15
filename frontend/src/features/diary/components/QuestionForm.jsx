@@ -8,6 +8,7 @@ import { DEFAULT_DIARY_QUESTIONS } from "@/constants";
 import { useCustomQuestions } from "@/features/diary/hooks/useDiary";
 import CustomQuestionAdder from "@/features/diary/components/CustomQuestionAdder";
 import FormFooter from "@/features/diary/components/FormFooter";
+import { useDraft } from "@/hooks/useDraft";
 
 function QuestionCard({ number, question, value, onChange }) {
   return (
@@ -33,15 +34,23 @@ function QuestionCard({ number, question, value, onChange }) {
   );
 }
 
-export default function QuestionForm({ initialAnswers = [], onSubmit, onCancel, submitLabel = "Save entry" }) {
+export default function QuestionForm({ initialAnswers = [], draftKey, onSubmit, onCancel, submitLabel = "Save entry" }) {
   const { data: custom, loading, error: loadError, add } = useCustomQuestions();
-  const [answers, setAnswers] = useState(() => Object.fromEntries(initialAnswers.map((a) => [a.questionId, a.answerText])));
+  const [answers, setAnswers] = useDraft(draftKey, Object.fromEntries(initialAnswers.map((a) => [a.questionId, a.answerText])));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  const questions = [
+  const listed = [
     ...DEFAULT_DIARY_QUESTIONS.map((q) => ({ ...q, isCustom: false })),
     ...(custom || []).map((q) => ({ id: q.id, text: q.text, isCustom: true })),
+  ];
+  const known = new Set(listed.map((q) => q.id));
+  // Saved answers whose question isn't loaded yet stay visible so saving never drops them.
+  const questions = [
+    ...listed,
+    ...initialAnswers
+      .filter((a) => !known.has(a.questionId))
+      .map((a) => ({ id: a.questionId, text: a.questionText, isCustom: a.isCustomQuestion })),
   ];
   const answered = questions.filter((q) => (answers[q.id] || "").trim()).length;
   const setAnswer = (id, text) => setAnswers((prev) => ({ ...prev, [id]: text }));

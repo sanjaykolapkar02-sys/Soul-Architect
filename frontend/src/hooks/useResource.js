@@ -4,12 +4,15 @@ import { useAuth } from "@clerk/react";
 const cache = new Map();
 
 // Fetches once per session and reuses the cached copy, refreshing silently in the background.
-export function useResource(key, loader) {
+// `fresh` skips the cached copy (e.g. edit forms that must start from the latest saved data).
+export function useResource(key, loader, { fresh = false } = {}) {
   const { userId } = useAuth();
   const fullKey = key && userId ? `${userId}:${key}` : null;
   const loaderRef = useRef(loader);
   loaderRef.current = loader;
-  const [state, setState] = useState(() => ({ data: cache.get(fullKey), loading: !cache.has(fullKey), error: "" }));
+  const initial = () =>
+    fresh ? { data: undefined, loading: true, error: "" } : { data: cache.get(fullKey), loading: !cache.has(fullKey), error: "" };
+  const [state, setState] = useState(initial);
 
   const reload = useCallback(async () => {
     if (!fullKey) return;
@@ -23,8 +26,9 @@ export function useResource(key, loader) {
   }, [fullKey]);
 
   useEffect(() => {
-    setState({ data: cache.get(fullKey), loading: !cache.has(fullKey), error: "" });
+    setState(initial());
     reload();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fullKey, reload]);
 
   const setData = useCallback(

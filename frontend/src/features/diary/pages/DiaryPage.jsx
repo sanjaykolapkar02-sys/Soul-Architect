@@ -11,6 +11,7 @@ import { useDiaryEntries } from "@/features/diary/hooks/useDiary";
 import { useData } from "@/lib/data";
 import { todayKey } from "@/utils";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "@clerk/react";
 
 const MODES = [
   { value: "free", label: "Free write", icon: PenLine },
@@ -25,10 +26,13 @@ export default function DiaryPage() {
   const [mode, setMode] = useState("free");
   const [formKey, setFormKey] = useState(0);
   const [saved, setSaved] = useState(false);
+  const { userId } = useAuth();
   const todayCount = (entries || []).filter((e) => e.date === today).length;
+  const draftKey = (type) => `diary-draft:${userId}:${today}:${type}`;
 
   const save = async (values) => {
     const entry = await data.diary.create({ date: today, type: mode, ...values });
+    sessionStorage.removeItem(draftKey(mode));
     setData((list) => [entry, ...(list || [])]);
     setSaved(true);
     setFormKey((k) => k + 1);
@@ -72,9 +76,9 @@ export default function DiaryPage() {
 
       <div className="max-w-4xl">
         {mode === "free" ? (
-          <FreeWriteForm key={`free-${formKey}`} onSubmit={save} />
+          <FreeWriteForm key={`free-${formKey}`} draftKey={draftKey("free")} onSubmit={save} />
         ) : (
-          <QuestionForm key={`question-${formKey}`} onSubmit={save} />
+          <QuestionForm key={`question-${formKey}`} draftKey={draftKey("question")} onSubmit={save} />
         )}
       </div>
     </div>

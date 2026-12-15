@@ -460,7 +460,7 @@ app.include_router(clerk_router)  # /api/clerk/config and /api/__clerk/*
 
 app.add_middleware(
     CORSMiddleware,
-    allow_credentials=True,
+    allow_credentials=False,
     allow_origins=os.environ.get("CORS_ORIGINS", "*").split(","),
     allow_methods=["*"],
     allow_headers=["*"],

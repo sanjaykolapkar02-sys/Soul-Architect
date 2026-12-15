@@ -15,7 +15,7 @@ export default function DiaryEditPage() {
   const { entryId } = useParams();
   const navigate = useNavigate();
   const data = useData();
-  const { data: entry, loading, error, setData } = useResource(`diary-entry:${entryId}`, () => data.diary.get(entryId));
+  const { data: entry, loading, error, setData } = useResource(`diary-entry:${entryId}`, () => data.diary.get(entryId), { fresh: true });
   const backToArchive = () => navigate("/archive/diary");
 
   const save = async (values) => {

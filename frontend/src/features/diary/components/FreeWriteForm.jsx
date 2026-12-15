@@ -1,10 +1,15 @@
 import { useState } from "react";
 import Card from "@/components/ui/Card";
 import FormFooter from "@/features/diary/components/FormFooter";
+import { useDraft } from "@/hooks/useDraft";
 
-export default function FreeWriteForm({ initial = { title: "", content: "" }, onSubmit, onCancel, submitLabel = "Save entry" }) {
-  const [title, setTitle] = useState(initial.title);
-  const [content, setContent] = useState(initial.content);
+const EMPTY = { title: "", content: "" };
+
+export default function FreeWriteForm({ initial = EMPTY, draftKey, onSubmit, onCancel, submitLabel = "Save entry" }) {
+  const [draft, setDraft] = useDraft(draftKey, initial);
+  const { title, content } = draft;
+  const setTitle = (value) => setDraft((d) => ({ ...d, title: value }));
+  const setContent = (value) => setDraft((d) => ({ ...d, content: value }));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const words = content.trim() ? content.trim().split(/\s+/).length : 0;
