@@ -1,0 +1,1176 @@
+# Development Manual — Soul Architect
+
+> **Purpose of this document:** This is the implementation guide for Soul Architect. Unlike the Product Overview, Design System, and Technical Architecture documents, this document defines **how the project will actually be built**, milestone by milestone. Every milestone must be completed, verified, committed, and documented before moving to the next. This document serves as the daily reference while developing the application.
+
+---
+
+# Development Philosophy
+
+Soul Architect is built using a **milestone-first development process**.
+
+The goal is **not** to build features as quickly as possible.
+
+The goal is to build every layer correctly before introducing the next one.
+
+Every milestone must produce a working, testable result.
+
+Progression should always follow:
+
+```
+Plan
+↓
+Build
+↓
+Verify
+↓
+Commit
+↓
+Update Documentation
+↓
+Continue
+```
+
+No milestone should be considered complete until every verification item has been checked.
+
+---
+
+# Development Principles
+
+## 1. One Codebase
+
+There is only one React project.
+
+Development and Production share the same source code.
+
+Only Firebase environments differ (Development Firebase project during build; Production Firebase project only at final deployment in Milestone 12).
+
+---
+
+## 2. Feature-First Architecture
+
+The project is organized around features rather than pages.
+
+Global reusable components remain outside feature folders.
+
+Feature-specific logic stays inside its own feature.
+
+```
+src/
+│
+├── app/
+│
+├── assets/
+│
+├── components/
+│     └── ui/
+│
+├── features/
+│     ├── diary/
+│     ├── snr/
+│     └── habit/
+│
+├── firebase/
+│
+├── contexts/
+│
+├── hooks/
+│
+├── utils/
+│
+├── constants/
+│
+└── styles/
+```
+
+Each feature contains:
+
+```
+feature-name/
+    components/
+    pages/
+    hooks/
+    services/
+    utils/
+```
+
+---
+
+## 3. AI-Assisted Development
+
+AI is used as a development assistant.
+
+AI should generate **one milestone at a time**.
+
+Entire application generation is intentionally avoided.
+
+Each milestone must be completed before requesting code for the next.
+
+Before requesting AI-generated code for any milestone, provide the AI with:
+- This document (or the relevant milestone section)
+- The relevant supporting docs listed in that milestone's **AI Context** section
+- The list of files expected to change
+
+This limits scope and prevents the AI from touching unrelated parts of the codebase.
+
+---
+
+## 4. Code Quality Goals
+
+Every generated implementation should aim for:
+
+- Production-ready code
+- Easy to understand
+- Minimal code
+- Clean architecture
+- Readable folder structure
+- Maintainable components
+- Reusable UI
+
+---
+
+## 5. Deployment Strategy
+
+Deployment happens only after the entire application is complete.
+
+Development work always targets the Development Firebase project.
+
+Production Firebase is used only during Milestone 12 (final deployment).
+
+---
+
+# Milestone Template
+
+Every milestone follows exactly the same structure.
+
+---
+
+## Milestone X — [Name]
+
+### Objective
+A one-sentence description of what this milestone accomplishes.
+
+---
+
+### Why
+Explain why this milestone exists and why it comes at this point in the project.
+
+---
+
+### Prerequisites
+Everything that must already be completed before beginning.
+
+---
+
+### Build Tasks
+The exact implementation tasks.
+
+---
+
+### Expected Output
+Describe exactly what should exist after completing the milestone.
+
+---
+
+### Verification Checklist
+
+```
+□ Works correctly
+□ Responsive across all four breakpoints (mobile / tablet / laptop / desktop)
+□ No console errors
+□ No broken imports
+□ Loading states behave correctly (skeleton only where async fetch occurs)
+□ Error states handled
+□ Meets Product Overview (01-product-overview.md)
+□ Matches Design System (02-design-system.md)
+□ Matches Technical Architecture (03-technical-architecture.md)
+□ Open Questions checked (04-open-questions.md) — no unresolved items blocking this milestone
+```
+
+---
+
+### Git
+
+One commit per milestone. After verification:
+
+```
+git add .
+git commit -m "Completed: Milestone X — [Name]"
+```
+
+---
+
+### Documentation Update
+
+Before moving forward, check whether any of these require updates:
+
+- `01-product-overview.md`
+- `02-design-system.md`
+- `03-technical-architecture.md`
+- `04-open-questions.md`
+- `05-development-manual.md` (Common Mistakes section)
+
+If implementation revealed something undocumented or changed a prior decision, update the relevant doc immediately before moving to the next milestone.
+
+---
+
+### Common Mistakes
+
+Document mistakes discovered while building this milestone.
+
+This section grows throughout development — do not skip it.
+
+---
+
+### AI Context
+
+Before requesting AI-generated code, identify:
+
+- Relevant documents (from the five docs above)
+- Relevant folders (from the feature-first structure)
+- Files expected to change
+
+---
+
+### Completion Gate
+
+Before continuing, ask:
+
+> "Would I confidently show this milestone to another developer?"
+
+If the answer is **No** — continue improving.
+
+If the answer is **Yes** — commit and move forward.
+
+---
+
+---
+
+# Planned Milestones
+
+---
+
+## Milestone 1 — Development Environment
+
+### Objective
+Set up the local development environment and a working React project connected to GitHub.
+
+### Why
+Nothing else can be built without a working local environment, version control, and a running React project. This milestone has no code output of its own — it creates the foundation every subsequent milestone depends on.
+
+### Prerequisites
+- A computer with internet access.
+
+### Build Tasks
+- Install Node.js (LTS version)
+- Install VS Code
+- Install Git
+- Install GitHub Desktop
+- Create GitHub repository (private)
+- Clone repository locally
+- Create React project using **Vite** (`npm create vite@latest`)
+- Install core dependencies:
+  - `react-router-dom` (routing)
+  - `tailwindcss` (styling)
+  - `postcss` and `autoprefixer` (Tailwind peer dependencies)
+  - `firebase` (Firebase SDK)
+  - A React-compatible icon library (e.g. `lucide-react`)
+- Initialize Tailwind (`npx tailwindcss init -p`)
+- Confirm dev server runs (`npm run dev`) with no errors
+
+### Expected Output
+- GitHub repository exists and is cloned locally.
+- Vite + React project runs in the browser with no errors.
+- All dependencies installed and listed in `package.json`.
+- Tailwind CSS initialized (config file present).
+
+### Verification Checklist
+```
+□ npm run dev starts without errors
+□ App renders in browser
+□ No console errors on load
+□ package.json lists all installed dependencies
+□ tailwind.config.js exists
+□ GitHub repository has initial commit
+```
+
+### Git
+```
+git add .
+git commit -m "Completed: Milestone 1 — Development Environment"
+```
+
+### Documentation Update
+No doc updates expected at this stage.
+
+### Common Mistakes
+_(To be filled in during development.)_
+
+### AI Context
+No AI code generation needed for this milestone — it is entirely setup and CLI commands.
+
+### Completion Gate
+> "Would I confidently show this milestone to another developer?"
+
+---
+
+## Milestone 2 — Firebase Setup
+
+### Objective
+Create and connect both Development and Production Firebase projects to the React app, with Authentication and Firestore enabled.
+
+### Why
+Firebase is the entire backend for this app. Auth and Firestore must be functional before any feature can write or read data. Setting up both environments now prevents the painful retrofitting of environment separation later (see `04-open-questions.md` — this milestone resolves the dev/prod Firebase split question).
+
+### Prerequisites
+- Milestone 1 complete.
+- A Google account for Firebase Console access.
+
+### Build Tasks
+- Create **Development** Firebase project in Firebase Console
+- Create **Production** Firebase project in Firebase Console
+- In both projects, enable:
+  - Authentication → Google Sign-In provider
+  - Authentication → Phone Number Sign-In provider
+  - Firestore Database (start in test mode, security rules will be hardened in Milestone 7)
+- Register a Web App in both Firebase projects and copy the config objects
+- Create `.env.development` and `.env.production` files in the project root with the respective Firebase config values (use `VITE_` prefix for all Vite environment variables)
+- Add both `.env` files to `.gitignore` — never commit Firebase credentials
+- Create `src/firebase/config.js` that reads from environment variables and initializes the Firebase app, Auth, and Firestore
+- Verify the Firebase connection by logging the Firestore instance to the console (remove log after verification)
+
+### Expected Output
+- Two Firebase projects exist (dev + prod).
+- Both have Google and Phone auth enabled.
+- Both have Firestore enabled.
+- `src/firebase/config.js` initializes Firebase from environment variables.
+- Dev server connects to the Development Firebase project.
+- No credentials committed to GitHub.
+
+### Verification Checklist
+```
+□ Both Firebase projects exist in Firebase Console
+□ Auth providers enabled in both projects
+□ Firestore enabled in both projects
+□ .env files exist locally but are NOT in the GitHub repository
+□ Firebase initializes without errors in the browser console
+□ config.js reads from VITE_ environment variables, not hardcoded values
+```
+
+### Git
+```
+git add .
+git commit -m "Completed: Milestone 2 — Firebase Setup"
+```
+
+### Documentation Update
+- Update `04-open-questions.md`: the dev/prod Firebase split question is now resolved — close the open item and record the decision (two separate Firebase projects).
+
+### Common Mistakes
+_(To be filled in during development.)_
+
+### AI Context
+- Relevant docs: `03-technical-architecture.md` (Section 1, Section 2, Section 5)
+- Relevant files: `src/firebase/config.js`, `.env.development`, `.env.production`
+
+### Completion Gate
+> "Would I confidently show this milestone to another developer?"
+
+---
+
+## Milestone 3 — Project Architecture
+
+### Objective
+Create the full folder structure, configure routing, and set up constants, utilities, and contexts that the rest of the project will build on.
+
+### Why
+Establishing the architecture before writing any feature code prevents the messy restructuring that happens when folder decisions are made reactively. Every subsequent milestone will import from paths created here.
+
+### Prerequisites
+- Milestone 2 complete.
+- Tailwind initialized (from Milestone 1).
+
+### Build Tasks
+- Create the full folder structure as defined in the Development Principles section of this document
+- Configure Tailwind's `tailwind.config.js` with the custom color token extensions from `02-design-system.md` Section 3.1:
+
+```js
+// tailwind.config.js — custom color tokens (hex values TBD, use placeholders for now)
+theme: {
+  extend: {
+    colors: {
+      background: '#000000',     // placeholder — update when hex values are finalized
+      surface:    '#000000',     // placeholder
+      primary:    '#000000',     // placeholder
+      'primary-hover': '#000000', // placeholder
+      border:     '#000000',     // placeholder
+      text:       '#000000',     // placeholder
+      'text-secondary': '#000000', // placeholder
+      success:    '#000000',     // placeholder
+      warning:    '#000000',     // placeholder
+      danger:     '#000000',     // placeholder
+    }
+  }
+}
+```
+
+- Configure `react-router-dom` routing with two top-level routes: `/login` (public) and `/` (protected, requires auth)
+- Create `src/contexts/AuthContext.jsx` — provides the current Firebase user to the whole app
+- Create `src/constants/index.js` — export the fixed default diary question set here (since the default questions are immutable and live in code, not Firestore — see `03-technical-architecture.md` Section 4)
+- Create `src/utils/index.js` — placeholder for shared utility functions (date formatting, etc.)
+
+### Expected Output
+- Full `src/` folder structure exists matching the feature-first layout.
+- Tailwind config has all 10 color tokens (with placeholders).
+- Routing is configured — `/login` and `/` exist as routes.
+- `AuthContext` provides Firebase user state.
+- Default diary questions are defined as a constant.
+
+### Verification Checklist
+```
+□ Folder structure matches the spec in this document
+□ tailwind.config.js has all 10 color tokens
+□ Routing navigates correctly between /login and /
+□ AuthContext accessible from a test component
+□ No console errors
+□ No broken imports
+```
+
+### Git
+```
+git add .
+git commit -m "Completed: Milestone 3 — Project Architecture"
+```
+
+### Documentation Update
+- Update `04-open-questions.md`: color hex values are still unresolved — note that Tailwind config is set up with placeholders, to be updated once hex values are finalized.
+
+### Common Mistakes
+_(To be filled in during development.)_
+
+### AI Context
+- Relevant docs: `02-design-system.md` (Section 3.1), `03-technical-architecture.md` (Section 4)
+- Relevant files: `tailwind.config.js`, `src/contexts/AuthContext.jsx`, `src/constants/index.js`, `src/utils/index.js`
+
+### Completion Gate
+> "Would I confidently show this milestone to another developer?"
+
+---
+
+## Milestone 4 — Design System Components
+
+### Objective
+Build all reusable UI components that every feature will use, styled to the Design System spec, with no business logic.
+
+### Why
+Building shared UI components before feature code ensures every feature uses the same visual language from the start, rather than each feature reinventing its own version of a button or a card. These components are the design system made real in code.
+
+### Prerequisites
+- Milestone 3 complete.
+- Tailwind color tokens configured (even if hex values are still placeholders).
+
+### Design Rules (from `02-design-system.md`)
+All components must follow these rules without exception:
+- **Dark mode only** — no light mode styles.
+- **No sharp corners** — all rectangular elements use soft/rounded corners (`rounded-xl` or similar). The only exception is the Avatar component which stays fully circular (`rounded-full`).
+- **Color tokens only** — no hardcoded color values. Every color reference uses a token from `tailwind.config.js` (e.g. `bg-surface`, `text-text-secondary`, `border-border`).
+- **Icons** — use the installed icon library consistently. Do not mix icon sources.
+- **Skeleton loaders** — build a generic Skeleton component but apply it only where a real async fetch occurs. Do not add skeletons to every component by default.
+
+### Build Tasks
+
+Build the following components in `src/components/ui/`:
+
+- **Button** — variants: primary, ghost, danger. States: default, hover (`primary-hover` token), disabled, loading.
+- **Card** — surface background, border, soft corners. Generic container.
+- **Input** — single-line text input. States: default, focused, error. Uses `border`, `surface`, `text` tokens.
+- **Textarea** — multi-line version of Input. Same states.
+- **Modal** — overlay + centered panel. Includes close button. Traps focus.
+- **Avatar** — circular (`rounded-full`). Accepts image URL or fallback initials. Used in top-right nav.
+- **Tabs** — two-item tab bar (used in Diary for Free / Question-Based). Active state uses `primary` token.
+- **Timeline** — the recurring archive pattern (see `02-design-system.md` Section 6): vertical connector line with dated entries. Used by both Diary archive and SNR archive.
+- **Skeleton** — generic shimmer placeholder. Used only where async fetches occur.
+- **RatioBar** — the SNR signal/noise split bar. Accepts `signalCount` and `totalCount` as props, renders the percentage split using `primary` (signal) and `danger` (noise) tokens. Purely a display component — no business logic.
+- **ConfirmPopup** — reusable confirmation modal. Accepts a message and two callbacks (confirm / cancel). Used by SNR freeze confirmations.
+
+### Expected Output
+- All listed components exist in `src/components/ui/`.
+- Every component is viewable and correct in the browser (render a temporary test page if needed, remove before next milestone).
+- No hardcoded colors — only Tailwind token classes.
+- No business logic inside any component.
+
+### Verification Checklist
+```
+□ All components render without errors
+□ No hardcoded color values — only token-based Tailwind classes
+□ Avatar is circular; all other components have soft rounded corners
+□ RatioBar renders correct percentage split from props
+□ ConfirmPopup opens, confirms, and cancels correctly
+□ Timeline renders at least two dated entries with a connector line
+□ Skeleton component renders a shimmer effect
+□ Responsive across all four breakpoints
+□ No console errors
+□ No business logic in any component
+```
+
+### Git
+```
+git add .
+git commit -m "Completed: Milestone 4 — Design System Components"
+```
+
+### Documentation Update
+No doc updates expected unless a component revealed a gap in `02-design-system.md`. If so, update the Design System doc before proceeding.
+
+### Common Mistakes
+_(To be filled in during development.)_
+
+### AI Context
+- Relevant docs: `02-design-system.md` (all sections, especially 3.1, 4, 5, 6)
+- Relevant folders: `src/components/ui/`
+- Files expected to change: new files only inside `src/components/ui/`
+
+### Completion Gate
+> "Would I confidently show this milestone to another developer?"
+
+---
+
+## Milestone 5 — Application Shell
+
+### Objective
+Build the overall application layout — navigation, centered content column, profile menu — with no business logic and no real data.
+
+### Why
+The shell is the visual frame every feature lives inside. Building it before any feature code ensures features slot into a consistent, already-correct layout rather than each feature building its own wrapper.
+
+### Prerequisites
+- Milestone 4 complete.
+- All UI components available.
+
+### Build Tasks
+- Build `src/app/Layout.jsx` — the outer wrapper: top nav + centered content column with side margins (matching the Luma reference).
+- Build the top nav bar: three section tabs (Diary / SNR / Habit Tracker) on the left, each with its icon; Avatar on the right. Nav scrolls away with page content (not sticky).
+- Build the profile dropdown (desktop) and full-screen profile overlay (mobile) with three items: Profile view, Diary archives, SNR archives. No real data yet — use placeholder text.
+- Build the centered content column with the generous side margins from `02-design-system.md` Section 2.
+- Wire tab switching: clicking a tab swaps the center content area. No page reload. Use React state to track the active tab.
+- Apply the breakpoint behavior from `02-design-system.md` Section 9.1 — confirm the layout responds correctly at all four breakpoints.
+
+### Expected Output
+- The app shell renders correctly.
+- Three tabs switch the center content (placeholder content for now).
+- Profile avatar opens a dropdown on desktop and a full-screen overlay on mobile.
+- Centered column with side margins matches the Luma reference layout.
+- No business logic anywhere in the shell.
+
+### Verification Checklist
+```
+□ Shell renders without errors
+□ Three tabs switch content correctly (no page reload)
+□ Profile dropdown opens on desktop with three items
+□ Profile overlay takes over full screen on mobile with three items
+□ Top nav scrolls away with page content (not sticky)
+□ Centered column with side margins correct on desktop
+□ Responsive across all four breakpoints
+□ Avatar is circular
+□ All other elements have soft rounded corners — no sharp edges anywhere
+□ No console errors
+□ No business logic
+```
+
+### Git
+```
+git add .
+git commit -m "Completed: Milestone 5 — Application Shell"
+```
+
+### Documentation Update
+No doc updates expected unless a layout decision was made that differs from `02-design-system.md`. Update if so.
+
+### Common Mistakes
+_(To be filled in during development.)_
+
+### AI Context
+- Relevant docs: `02-design-system.md` (Sections 2, 7, 9, 9.1), `01-product-overview.md` (Section 3)
+- Relevant folders: `src/app/`, `src/components/ui/`
+- Files expected to change: `src/app/Layout.jsx`, new shell component files
+
+### Completion Gate
+> "Would I confidently show this milestone to another developer?"
+
+---
+
+## Milestone 6 — Authentication
+
+### Objective
+Implement Google Sign-In, Phone Number (OTP) Sign-In, session persistence, protected routes, and logout.
+
+### Why
+Auth gates the entire app. No feature data can be safely written or read until a verified user identity exists. Auth comes before Firestore and before any feature, because everything downstream depends on `uid`.
+
+### Prerequisites
+- Milestone 5 complete (shell exists to redirect into after login).
+- Firebase Auth enabled for Google and Phone in the Development project (Milestone 2).
+
+### Build Tasks
+- Build `src/features/auth/pages/LoginPage.jsx` — the first screen shown on app load (see `01-product-overview.md` Section 2, layout spec in `02-design-system.md` Section 8):
+  - Centered card on an empty dark background — icon, heading, supporting line, then auth options
+  - Google Sign-In button
+  - Phone number input + OTP verification flow
+  - **Google and Phone only** — no email/password field, no passkey option
+  - No top nav on this screen (no tabs, no profile avatar)
+  - No other content — no public landing page for v1
+- Implement Google Sign-In using Firebase Auth `signInWithPopup`
+- Implement Phone OTP using Firebase Auth `signInWithPhoneNumber` + `RecaptchaVerifier`
+- On successful sign-in, redirect to `/` (the main app shell)
+- Protect the `/` route — unauthenticated users are always redirected to `/login`
+- Session persistence: Firebase Auth persists the session by default — verify the user is not asked to log in again on page refresh
+- Implement logout: available from the Profile view (inside the profile menu in the shell)
+- On first sign-in (new account), write the user's `profile` document to Firestore under `users/{uid}/profile` with `displayName`, `email`, `phone`, `createdAt`
+
+### Expected Output
+- `/login` shows Google and Phone login options.
+- Successful login redirects to the app.
+- Unauthenticated access to `/` redirects to `/login`.
+- Page refresh keeps the user logged in.
+- Logout returns the user to `/login`.
+- A new user's `profile` document is written to Firestore on first sign-in.
+
+### Verification Checklist
+```
+□ Google Sign-In completes successfully
+□ Phone OTP flow completes successfully
+□ Login page has no email/password field and no passkey option (Google + Phone only)
+□ Login page matches the centered-card layout from Design System Section 8
+□ Successful login redirects to the main app
+□ Accessing / while logged out redirects to /login
+□ Page refresh keeps the user logged in (session persists)
+□ Logout works and redirects to /login
+□ New user profile document written to Firestore on first sign-in
+□ No console errors
+□ Responsive across all four breakpoints
+```
+
+### Git
+```
+git add .
+git commit -m "Completed: Milestone 6 — Authentication"
+```
+
+### Documentation Update
+No doc updates expected. If the auth flow required changes from what `01-product-overview.md` or `03-technical-architecture.md` describe, update those docs.
+
+### Common Mistakes
+_(To be filled in during development.)_
+
+### AI Context
+- Relevant docs: `01-product-overview.md` (Section 2), `02-design-system.md` (Section 8 — Login Page Layout), `03-technical-architecture.md` (Section 2, Section 3 — profile document)
+- Relevant folders: `src/features/auth/`, `src/firebase/`, `src/contexts/`
+- Files expected to change: `src/features/auth/pages/LoginPage.jsx`, `src/contexts/AuthContext.jsx`, `src/firebase/config.js`
+
+### Completion Gate
+> "Would I confidently show this milestone to another developer?"
+
+---
+
+## Milestone 7 — Firestore Collections and Security Rules
+
+### Objective
+Create all Firestore collections using the exact schema from `03-technical-architecture.md` and harden security rules so each user can only access their own data.
+
+### Why
+Before any feature writes real data, the data structure and security posture must be correct. Retrofitting a schema or security rules after features are built is painful and error-prone.
+
+### Prerequisites
+- Milestone 6 complete (authenticated `uid` available for testing).
+
+### Build Tasks
+
+Implement the following schema exactly as defined in `03-technical-architecture.md` Section 3. Create each collection by writing a test document from the app, verifying the shape in the Firebase Console, then deleting the test document.
+
+```
+users/{uid}
+  ├── profile: { displayName, email, phone, createdAt }
+  │
+  ├── diaryEntries/{entryId}
+  │     ├── date: string (YYYY-MM-DD)
+  │     ├── type: "free" | "question"
+  │     ├── title: string (free-write only)
+  │     ├── content: string (free-write body text)
+  │     ├── answers: [ { questionId, questionText, answerText, isCustomQuestion: boolean } ]
+  │     ├── createdAt: timestamp
+  │     └── updatedAt: timestamp
+  │
+  ├── customQuestions/{questionId}
+  │     ├── text: string
+  │     └── createdAt: timestamp
+  │
+  ├── snrLogs/{date}   (date string as document ID, e.g. "2026-08-03")
+  │     ├── tasks: [ { taskId, text, isSignal: boolean, isCompleted: boolean } ]
+  │     ├── taskListFrozenAt: timestamp | null
+  │     ├── signalFrozenAt: timestamp | null
+  │     ├── signalCount: number
+  │     ├── totalCount: number
+  │     ├── noisePercentage: number
+  │     └── submittedAt: timestamp
+  │
+  ├── habit/{habitId}
+  │     ├── name: string
+  │     ├── startDate: string (YYYY-MM-DD)
+  │     ├── durationDays: 110
+  │     ├── toleranceRange: { description: string, thresholdValue: number, unit: string }
+  │     ├── makeupActions: [ string ]
+  │     ├── status: "active" | "completed"
+  │     └── createdAt: timestamp
+  │
+  └── habitLogs/{habitId}/days/{date}
+        ├── status: "done" | "missed" | "madeUp"
+        ├── metRange: boolean
+        ├── makeupActionTaken: string | null
+        └── loggedAt: timestamp
+```
+
+- Write Firestore security rules scoping all reads and writes to the authenticated user's own UID:
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
+```
+
+- Create `src/firebase/firestore.js` — export helper functions for each collection (e.g. `getDiaryEntries`, `createSNRLog`, `getHabit`) so feature code never writes raw Firestore queries inline.
+
+### Expected Output
+- All collections are verified in the Firebase Console.
+- Security rules are deployed — unauthenticated access is blocked, cross-user access is blocked.
+- `src/firebase/firestore.js` exports helper functions for all collections.
+
+### Verification Checklist
+```
+□ All collections verified in Firebase Console with correct field shapes
+□ Security rules deployed to Development Firebase project
+□ Unauthenticated write attempt is blocked (test manually or via Firebase emulator)
+□ Authenticated user cannot read another user's data
+□ firestore.js helper functions exist for all collections
+□ No console errors
+```
+
+### Git
+```
+git add .
+git commit -m "Completed: Milestone 7 — Firestore Collections and Security Rules"
+```
+
+### Documentation Update
+No doc updates expected — the schema is already fully defined in `03-technical-architecture.md`. If anything changed during implementation, update that doc.
+
+### Common Mistakes
+_(To be filled in during development.)_
+
+### AI Context
+- Relevant docs: `03-technical-architecture.md` (Sections 3 and 4 — full schema and business rules)
+- Relevant folders: `src/firebase/`
+- Files expected to change: `src/firebase/firestore.js`, Firestore security rules (deployed via Firebase Console or CLI)
+
+### Completion Gate
+> "Would I confidently show this milestone to another developer?"
+
+---
+
+## Milestone 8 — Diary Feature
+
+### Objective
+Build the complete Diary feature: free-write mode, question-based mode, diary archive, and edit-from-archive flow — wired to Firestore.
+
+### Why
+Diary is the default landing section after login. It also establishes the archive/timeline pattern reused by the SNR feature (Milestone 9), so building it first means that pattern is already tested before it's reused.
+
+### Prerequisites
+- Milestone 7 complete (Firestore collections and helper functions exist).
+- UI components available from Milestone 4 (Textarea, Tabs, Timeline, Modal, Skeleton, Button).
+
+### Key Rules from `01-product-overview.md` (enforce these exactly)
+- Two entry modes: **free-write** (title + open textarea) and **question-based** (fixed default questions + user-added custom questions stacked on top).
+- Default questions are a **constant from `src/constants/index.js`** — never fetched from or written to Firestore. Only user-added custom questions are stored in `customQuestions/{questionId}`.
+- Archive entries are organized as a **connected vertical timeline** by date.
+- A date with both free-write and question-based entries shows both under the same date, with a visual tag distinguishing question-based entries.
+- Clicking an archive entry **redirects to the edit page** for that entry — it does not expand inline.
+- From the edit page: **Save** commits the change to Firestore; **Cancel** discards and returns to the archive.
+
+### Build Tasks
+
+**Frontend:**
+- Build `src/features/diary/pages/DiaryPage.jsx` — two-tab view (Free / Question-Based) using the Tabs component.
+- Build `src/features/diary/components/FreeWriteForm.jsx` — title field + Textarea. Save button writes to Firestore.
+- Build `src/features/diary/components/QuestionForm.jsx` — renders default questions (from constant) + custom questions (from Firestore). Each question has a Textarea for the answer. Save button writes to Firestore.
+- Build `src/features/diary/pages/DiaryArchivePage.jsx` — Timeline component populated from Firestore, grouped by date, question-based entries tagged.
+- Build `src/features/diary/pages/DiaryEditPage.jsx` — redirected to from archive. Loads existing entry, allows editing, Save/Cancel behavior as described above.
+
+**Firebase:**
+- Wire all diary reads/writes through `src/firebase/firestore.js` helper functions (no inline Firestore queries in components).
+- Show Skeleton component during Firestore fetches (archive load, edit page load).
+
+**Animations:**
+- No custom animations specific to this feature beyond standard transitions.
+
+### Expected Output
+- User can write a free entry and save it.
+- User can answer default + custom questions and save.
+- Archive shows all entries in the timeline pattern.
+- Clicking an archive entry opens it for editing.
+- Save and Cancel work correctly from the edit page.
+
+### Verification Checklist
+```
+□ Free-write entry saves to Firestore and appears in archive
+□ Question-based entry saves to Firestore and appears in archive with tag
+□ Same-date entries appear grouped under one date in the archive
+□ Archive uses the Timeline component with vertical connector
+□ Clicking archive entry redirects to edit page (not inline expand)
+□ Save from edit page updates Firestore entry
+□ Cancel from edit page returns to archive with no change
+□ Default questions come from the constant — not from Firestore
+□ Custom questions load from Firestore and appear after default questions
+□ Skeleton shown during archive and edit page loads
+□ Responsive across all four breakpoints
+□ No console errors
+□ No broken imports
+□ Meets Product Overview Section 4
+□ Matches Design System Section 6 (timeline pattern)
+```
+
+### Git
+```
+git add .
+git commit -m "Completed: Milestone 8 — Diary Feature"
+```
+
+### Documentation Update
+Check `04-open-questions.md`. If hex color values were finalized during this milestone's UI work, update the color tokens in `tailwind.config.js` and close that open item.
+
+### Common Mistakes
+_(To be filled in during development.)_
+
+### AI Context
+- Relevant docs: `01-product-overview.md` (Section 4), `02-design-system.md` (Section 6), `03-technical-architecture.md` (Section 3 — diaryEntries and customQuestions schema)
+- Relevant folders: `src/features/diary/`, `src/firebase/`, `src/components/ui/`, `src/constants/`
+- Files expected to change: new files inside `src/features/diary/`; `src/firebase/firestore.js` (diary helper functions)
+
+### Completion Gate
+> "Would I confidently show this milestone to another developer?"
+
+---
+
+## Milestone 9 — SNR Feature
+
+### Objective
+Build the complete SNR (Signal-to-Noise Ratio) feature: task entry, two-step freeze confirmation, ratio bar, task completion with strikethrough animation, confetti on full-signal completion, and SNR archive — wired to Firestore.
+
+### Why
+SNR is the core differentiating feature of Soul Architect. It has more interaction states and business rules than any other feature. Building it after Diary means the timeline/archive pattern is already proven.
+
+### Prerequisites
+- Milestone 8 complete.
+- UI components available: Button, Input, Modal, ConfirmPopup, RatioBar, Timeline, Skeleton.
+
+### Key Rules from `01-product-overview.md` (enforce these exactly — these are non-negotiable)
+- **Hard limit: 15 tasks per day.** Enforce at the data-write level (`src/firebase/firestore.js`), not just in the UI.
+- **Task entry is locked once confirmed.** After the first confirmation popup (`taskListFrozenAt` is set), no new tasks can be added and no existing task text can be edited. Only marking tasks complete remains possible.
+- **Signal selection is locked once confirmed.** After the second confirmation popup (`signalFrozenAt` is set), `isSignal` flags cannot be changed.
+- **Once-a-day ritual.** If a `snrLogs/{today}` document already exists for today, the entry view is shown (read + complete tasks), not the entry form. No second entry for the same day.
+- **No adding forgotten tasks after confirmation.** This is intentional (see Product Overview 5.1) — the freeze is the point.
+- SNR is accessed via the SNR archive under the profile dropdown — the archive reuses the **same Timeline component** as the Diary archive, showing task count and noise/signal ratio per entry (no separate graph).
+- Archive shows the **last 30 days** of SNR logs.
+
+### Build Tasks
+
+**Frontend:**
+- Build `src/features/snr/pages/SNRPage.jsx` — entry point. Checks Firestore for today's log; shows entry form if none exists, or the locked view if today's log is already submitted.
+- Build `src/features/snr/components/TaskEntryForm.jsx` — input to add tasks one at a time, up to 15. A running count shows remaining slots. Save button triggers the first ConfirmPopup.
+- Build `src/features/snr/components/SignalSelector.jsx` — shown after task list is frozen. User taps tasks to mark as signal (must-do). Confirm button triggers the second ConfirmPopup.
+- Build `src/features/snr/components/SNRLockedView.jsx` — shown when both freezes are done. Displays: RatioBar, task list with completion toggles, strikethrough animation per completed task, confetti trigger when all signal tasks are done.
+- Build `src/features/snr/pages/SNRArchivePage.jsx` — Timeline component, last 30 days, each entry shows task count + noise percentage + ratio bar preview.
+
+**Animations:**
+- **Strikethrough:** when a task is marked complete, a line animates across the task text (CSS animation or a small library — keep it lightweight).
+- **Confetti:** when all signal tasks are marked complete, a confetti/party-popper animation plays. Use a small library (e.g. `canvas-confetti`) — do not build from scratch.
+
+**Firebase:**
+- All reads/writes through `src/firebase/firestore.js` helper functions.
+- Enforce the 15-task cap at the write level — reject writes that would exceed it.
+- Enforce freeze immutability at the write level — `taskListFrozenAt` set means task mutations are rejected; `signalFrozenAt` set means `isSignal` mutations are rejected.
+
+### Expected Output
+- User can add up to 15 tasks, confirm, mark signal tasks, confirm again, and see the ratio bar.
+- Tasks can be marked complete with the strikethrough animation.
+- Confetti plays when all signal tasks are done.
+- Returning to the SNR tab today shows the locked view, not the entry form.
+- SNR archive shows the last 30 days in the timeline pattern.
+
+### Verification Checklist
+```
+□ Cannot add more than 15 tasks (enforced at write level)
+□ First ConfirmPopup fires on Save — task list freezes on confirm
+□ Second ConfirmPopup fires on signal confirm — signal selection freezes
+□ Cannot add tasks or change signal selection after respective freezes
+□ RatioBar displays correct signal/noise percentage
+□ Task strikethrough animation plays on completion
+□ Confetti plays when all signal tasks are marked complete
+□ Returning to SNR tab today shows locked view (not entry form)
+□ SNR archive shows last 30 days in timeline pattern
+□ Each archive entry shows task count, noise %, and ratio bar preview
+□ No second SNR log can be created for the same day
+□ Skeleton shown during archive load
+□ Responsive across all four breakpoints
+□ No console errors
+□ Meets Product Overview Section 5
+```
+
+### Git
+```
+git add .
+git commit -m "Completed: Milestone 9 — SNR Feature"
+```
+
+### Documentation Update
+No doc updates expected unless implementation revealed a gap in the Product Overview or Technical Architecture. Update if so.
+
+### Common Mistakes
+_(To be filled in during development.)_
+
+### AI Context
+- Relevant docs: `01-product-overview.md` (Section 5), `02-design-system.md` (Section 5 — animations, Section 6 — timeline), `03-technical-architecture.md` (Section 3 — snrLogs schema, Section 4 — business rules)
+- Relevant folders: `src/features/snr/`, `src/firebase/`, `src/components/ui/`
+- Files expected to change: new files inside `src/features/snr/`; `src/firebase/firestore.js` (SNR helper functions)
+
+### Completion Gate
+> "Would I confidently show this milestone to another developer?"
+
+---
+
+## Milestone 10 — Habit Tracker Feature
+
+### Objective
+Build the complete Habit Tracker feature: first-time habit setup, 110-day calendar/chart view, tolerance range tracking, makeup action logging, and streak calculation — wired to Firestore.
+
+### Why
+Habit Tracker is the most complex feature in terms of state (done / missed / madeUp) and has the longest time horizon (110 days). It comes last among the features because its data model and streak logic were the last to be fully resolved.
+
+### Prerequisites
+- Milestone 9 complete.
+- `04-open-questions.md` checked — confirm no unresolved items affect this feature before starting.
+
+### Key Rules from `01-product-overview.md` and `03-technical-architecture.md` (enforce exactly)
+- **One active habit at a time.** Creating a new habit while one is `"active"` must be blocked at the write level.
+- **110-day commitment.** `durationDays` is always 110 — not user-adjustable.
+- **After 110 days**, the habit transitions to `"completed"` and the user may set a new one.
+- **Tolerance range** is set at habit creation and defines what counts as a partial-pass on a given day. Example: goal is 10km run; range threshold of 2km means doing 2km still sets `metRange: true`.
+- **Makeup actions** are preset at habit creation (a list of strings the user defines). On a missed day, the user selects one. Completing it marks the day as `"madeUp"`.
+- **Streak logic (resolved):** `"madeUp"` counts as a streak continuation — it does not break the streak. `"missed"` (no makeup completed) breaks it. `"done"` and `"madeUp"` both keep the streak alive.
+- **Three visual states on the calendar:** done (success token), missed (danger token), madeUp (warning token — visually distinct from done but streak-safe).
+
+### Build Tasks
+
+**Frontend:**
+- Build `src/features/habit/pages/HabitPage.jsx` — entry point. Checks Firestore for an active habit; shows setup flow if none exists, or the tracker view if one is active.
+- Build `src/features/habit/components/HabitSetupForm.jsx` — first-time setup: habit name, tolerance range (threshold value + unit + description), preset makeup actions (user types and adds to a list). On submit, writes to `habit/{habitId}` and creates the first `habitLogs/{habitId}/days/{today}` entry.
+- Build `src/features/habit/components/HabitCalendar.jsx` — 110-day grid/chart. Each day is a cell colored by status: done (success), missed (danger), madeUp (warning), future (surface/muted). Shows current streak count.
+- Build `src/features/habit/components/DailyLogModal.jsx` — opened when tapping today's cell. Options: mark done (full), mark range-met (partial), select makeup action (if yesterday was missed and no makeup taken yet). Writes to `habitLogs/{habitId}/days/{today}`.
+- Build streak calculation utility in `src/features/habit/utils/` — calculates current streak from the log, treating `"done"` and `"madeUp"` as continuation, `"missed"` as a break.
+
+**Firebase:**
+- All reads/writes through `src/firebase/firestore.js` helper functions.
+- Block creation of a new habit if one is already `"active"` at the write level.
+- Auto-transition habit status to `"completed"` when day 110 is logged.
+
+### Expected Output
+- First-time user sees the setup form and can define their habit, tolerance range, and makeup actions.
+- After setup, the 110-day calendar renders with today's cell interactive.
+- Tapping today logs the day as done, range-met, or madeUp.
+- Streak count updates correctly after each log.
+- After 110 days, the habit transitions to completed and the user can set a new one.
+
+### Verification Checklist
+```
+□ No active habit → setup form is shown
+□ Active habit → calendar view is shown
+□ Habit name, tolerance range, and makeup actions save correctly to Firestore
+□ 110-day calendar renders with correct cell colors (done/missed/madeUp/future)
+□ Tapping today's cell opens the daily log modal
+□ Marking done sets status to "done" and metRange: true
+□ Marking range-met sets status to "done" and metRange: true (or a partial state — confirm behavior)
+□ Selecting a makeup action sets status to "madeUp" and stores makeupActionTaken
+□ Streak count treats "done" and "madeUp" as continuation, "missed" as break
+□ Cannot create a new habit while one is active (blocked at write level)
+□ Habit transitions to "completed" after day 110
+□ Skeleton shown during calendar load
+□ Responsive across all four breakpoints
+□ No console errors
+□ Meets Product Overview Section 6
+□ Matches Technical Architecture Section 3 (habitLogs schema)
+```
+
+### Git
+```
+git add .
+git commit -m "Completed: Milestone 10 — Habit Tracker Feature"
+```
+
+### Documentation Update
+- Update `04-open-questions.md` — if hex color values have been finalized by this point, close that open item and update `tailwind.config.js`.
+
+### Common Mistakes
+_(To be filled in during development.)_
+
+### AI Context
+- Relevant docs: `01-product-overview.md` (Section 6), `03-technical-architecture.md` (Section 3 — habit and habitLogs schema, Section 4 — business rules)
+- Relevant folders: `src/features/habit/`, `src/firebase/`, `src/components/ui/`
+- Files expected to change: new files inside `src/features/habit/`; `src/firebase/firestore.js` (habit helper functions)
+
+### Completion Gate
+> "Would I confidently show this milestone to another developer?"
+
+---
+
+## Milestone 11 — Polish
+
+### Objective
+Harden the full app: consistent loading states, empty states, error handling, responsive fine-tuning, accessibility, and performance improvements.
+
+### Why
+Features built milestone by milestone often have rough edges when seen together as one product. This milestone is the only pass dedicated entirely to quality — it should not be skipped or merged into feature milestones.
+
+### Prerequisites
+- Milestones 8, 9, and 10 all complete and passing their verification checklists.
+
+### Build Tasks
+- **Loading states:** audit every async fetch across all three features. Confirm Skeleton is shown exactly where a real fetch occurs and nowhere else.
+- **Empty states:** every list/archive that can be empty needs a helpful empty state (e.g. "No diary entries yet — write your first one today.").
+- **Error handling:** every Firestore read/write should have a caught error state that surfaces a user-readable message rather than a silent failure or a console-only error.
+- **Responsive improvements:** walk through all four breakpoints on a real device or browser dev tools. Fix any layout issues discovered.
+- **Accessibility:** all interactive elements (buttons, inputs, modals) must have appropriate ARIA labels. Tab order must be logical. Modals must trap focus.
+- **Performance:** check for unnecessary re-renders in the habit calendar (110 cells) and the SNR task list. Memoize where appropriate.
+
+### Expected Output
+- Every async fetch has a skeleton or loading indicator.
+- Every empty list has a helpful message.
+- Every Firestore error is caught and shown to the user.
+- App is usable at all four breakpoints on a real device.
+- No obvious accessibility failures.
+
+### Verification Checklist
+```
+□ Every async fetch shows a loading state
+□ Every archive/list has an empty state
+□ Every Firestore error is caught and displayed to the user
+□ No silent failures (no unhandled promise rejections)
+□ Responsive on real mobile device (not just browser emulation)
+□ All interactive elements have ARIA labels
+□ Modal focus trap works
+□ Tab order is logical throughout the app
+□ No unnecessary re-renders in the habit calendar or SNR task list
+□ No console errors
+```
+
+### Git
+```
+git add .
+git commit -m "Completed: Milestone 11 — Polish"
+```
+
+### Documentation Update
+If any polish work changed a product behavior or design decision, update the relevant doc. Otherwise no updates expected.
+
+### Common Mistakes
+_(To be filled in during development.)_
+
+### AI Context
+- Relevant docs: all five docs — this milestone touches the whole app.
+- Relevant folders: all feature folders, `src/components/ui/`
+
+### Completion Gate
+> "Would I confidently show this milestone to another developer?"
+
+---
+
+## Milestone 12 — Production Deployment
+
+### Objective
+Switch to the Production Firebase environment, configure Vercel, deploy the app, and verify it works end-to-end in production.
+
+### Why
+This is the final milestone. Everything built and verified in development is now made real and publicly accessible.
+
+### Prerequisites
+- Milestone 11 complete.
+- Production Firebase project exists (created in Milestone 2) with Auth and Firestore configured identically to the Development project.
+- Vercel account exists.
+
+### Build Tasks
+- Add Production Firebase config values as environment variables in Vercel (under Project Settings → Environment Variables). Use the same `VITE_` variable names as the local `.env.production` file.
+- Connect the GitHub repository to Vercel.
+- Trigger a production deployment.
+- Verify production Firebase Auth (Google Sign-In and Phone OTP) works on the deployed URL — not just on localhost (reCAPTCHA and OAuth redirect URIs must be whitelisted for the production domain in the Firebase Console).
+- Deploy Firestore security rules to the Production Firebase project.
+- Smoke-test all three features end-to-end on the production URL:
+  - Create a diary entry, find it in the archive, edit it.
+  - Complete an SNR log end-to-end (add tasks → confirm → mark signal → confirm → complete a task → see strikethrough → complete all signal tasks → see confetti).
+  - Set up a habit, log today, verify the calendar.
+- Verify no Development Firebase data is used or accessible in production (separate projects confirmed by checking Firebase Console).
+
+### Expected Output
+- App is live on a public Vercel URL.
+- All three features work end-to-end in production.
+- Auth works on the production domain.
+- Firestore security rules are deployed to Production.
+- No Development data is accessible in Production.
+
+### Verification Checklist
+```
+□ App loads on the Vercel production URL
+□ Google Sign-In works on the production URL
+□ Phone OTP works on the production URL
+□ Diary feature works end-to-end in production
+□ SNR feature works end-to-end in production (including both animations)
+□ Habit Tracker works end-to-end in production
+□ Firestore security rules deployed to Production project
+□ No Development Firebase data accessible in Production
+□ No console errors in production
+□ Responsive on a real mobile device using the production URL
+```
+
+### Git
+```
+git add .
+git commit -m "Completed: Milestone 12 — Production Deployment"
+```
+
+### Documentation Update
+- Update `04-open-questions.md` — close any remaining open items that were resolved during deployment (e.g. hex color values if still open).
+- This is the final documentation update. All five docs should now reflect the shipped product.
+
+### Common Mistakes
+_(To be filled in during development.)_
+
+### AI Context
+- Relevant docs: `03-technical-architecture.md` (Section 5 — deployment), `04-open-questions.md`
+- Relevant files: Vercel project settings, Firebase Console (Production project)
+
+### Completion Gate
+> "Would I confidently show this milestone to another developer?"
+
+---
+
+# Definition of Done
+
+Soul Architect is considered complete only when:
+
+- Every planned milestone is complete.
+- Every verification checklist passes.
+- Documentation matches the implementation (all five docs reflect the shipped product).
+- No unresolved items remain in `04-open-questions.md`.
+- The application is successfully deployed using the Production Firebase environment.
+- The application is production-ready and usable end-to-end on a real device.
